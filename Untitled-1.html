@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estados do Brasil • Descubra tudo!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500&display=swap');
+       
+        * { transition: all 0.25s ease; }
+        .header-font { font-family: 'Poppins', sans-serif; }
+       
+        .hero-bg {
+            background: linear-gradient(135deg, #009c3b 0%, #ffcc00 100%);
+        }
+       
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgb(0 156 59 / 0.25);
+        }
+       
+        .flag {
+            animation: flag-wave 10s linear infinite;
+        }
+       
+        @keyframes flag-wave {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(1.5deg); }
+        }
+       
+        .search-input {
+            box-shadow: 0 10px 25px -5px rgb(0 156 59 / 0.25);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navbar -->
+    <nav class="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-x-3">
+                <div class="w-11 h-11 bg-gradient-to-br from-green-600 to-yellow-400 rounded-2xl flex items-center justify-center text-4xl shadow-inner">🇧🇷</div>
+                <h1 class="header-font text-3xl font-semibold text-gray-900">Estados do Brasil</h1>
+            </div>
+            <div class="flex items-center gap-x-6 text-gray-700">
+                <button onclick="showAllStates()" class="hover:text-green-600 flex items-center gap-2">
+                    <i class="fa-solid fa-map"></i> Todos
+                </button>
+                <button onclick="showRandomState()" class="hover:text-green-600 flex items-center gap-2">
+                    <i class="fa-solid fa-dice"></i> Aleatório
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-bg text-white py-20">
+        <div class="max-w-7xl mx-auto px-6 text-center md:text-left">
+            <h1 class="header-font text-5xl md:text-7xl font-bold leading-none">Qual estado<br>você quer conhecer?</h1>
+            <p class="mt-6 text-xl max-w-xl">Pesquise o nome ou clique em qualquer bandeira</p>
+           
+            <form onsubmit="handleSearch(event)" class="max-w-xl mx-auto md:mx-0 mt-10">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 text-2xl"></i>
+                    <input id="search-input" type="text" list="state-list"
+                        class="search-input w-full bg-white text-gray-900 placeholder-gray-400 text-lg py-7 pl-16 pr-8 rounded-3xl focus:outline-none"
+                        placeholder="Digite o nome do estado... (ex: Rio Grande do Sul)">
+                    <datalist id="state-list"></datalist>
+                </div>
+            </form>
+        </div>
+    </header>
+
+    <!-- Results -->
+    <div id="results-container" class="max-w-7xl mx-auto px-6 py-12 hidden">
+        <button onclick="resetSearch()" class="flex items-center gap-2 text-gray-600 hover:text-black mb-8">
+            ← Voltar para todos os estados
+        </button>
+        <div id="state-detail" class="bg-white rounded-3xl shadow-2xl overflow-hidden"></div>
+    </div>
+
+    <!-- All States Grid -->
+    <div id="all-states-section" class="max-w-7xl mx-auto px-6 py-12">
+        <h2 class="text-4xl font-semibold header-font mb-10 flex items-center gap-3">
+            <i class="fa-solid fa-flag text-green-600"></i>
+            Escolha um estado
+        </h2>
+       
+        <div id="states-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-6">
+            <!-- Preenchido pelo JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const statesData = [
+            { nome: "Acre", sigla: "AC", capital: "Rio Branco", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Bandeira_do_Acre.svg", populacao: "884.372", area: "164.173", gentilico: "acreano" },
+            { nome: "Alagoas", sigla: "AL", capital: "Maceió", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/8/88/Bandeira_de_Alagoas.svg", populacao: "3.220.848", area: "27.843", gentilico: "alagoano" },
+            { nome: "Amapá", sigla: "AP", capital: "Macapá", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Bandeira_do_Amap%C3%A1.svg", populacao: "806.517", area: "142.829", gentilico: "amapaense" },
+            { nome: "Amazonas", sigla: "AM", capital: "Manaus", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bandeira_do_Amazonas.svg", populacao: "4.321.616", area: "1.559.168", gentilico: "amazonense" },
+            { nome: "Bahia", sigla: "BA", capital: "Salvador", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/2/28/Bandeira_da_Bahia.svg", populacao: "14.870.907", area: "564.693", gentilico: "baiano" },
+            { nome: "Ceará", sigla: "CE", capital: "Fortaleza", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/1/1f/Bandeira_do_Cear%C3%A1.svg", populacao: "9.268.836", area: "148.826", gentilico: "cearense" },
+            { nome: "Distrito Federal", sigla: "DF", capital: "Brasília", regiao: "Centro-Oeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Flag_of_the_Federal_District.svg", populacao: "2.996.899", area: "5.761", gentilico: "brasiliense" },
+            { nome: "Espírito Santo", sigla: "ES", capital: "Vitória", regiao: "Sudeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Bandeira_do_Esp%C3%ADrito_Santo.svg", populacao: "4.126.854", area: "46.078", gentilico: "capixaba" },
+            { nome: "Goiás", sigla: "GO", capital: "Goiânia", regiao: "Centro-Oeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Bandeira_de_Goi%C3%A1s.svg", populacao: "7.423.629", area: "340.111", gentilico: "goiano" },
+            { nome: "Maranhão", sigla: "MA", capital: "São Luís", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/3/32/Bandeira_do_Maranh%C3%A3o.svg", populacao: "7.018.211", area: "331.983", gentilico: "maranhense" },
+            { nome: "Mato Grosso", sigla: "MT", capital: "Cuiabá", regiao: "Centro-Oeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Bandeira_de_Mato_Grosso.svg", populacao: "3.893.659", area: "903.207", gentilico: "mato-grossense" },
+            { nome: "Mato Grosso do Sul", sigla: "MS", capital: "Campo Grande", regiao: "Centro-Oeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/6/64/Bandeira_de_Mato_Grosso_do_Sul.svg", populacao: "2.924.631", area: "357.145", gentilico: "sul-mato-grossense" },
+            { nome: "Minas Gerais", sigla: "MG", capital: "Belo Horizonte", regiao: "Sudeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/f/f4/Bandeira_de_Minas_Gerais.svg", populacao: "21.393.441", area: "586.528", gentilico: "mineiro" },
+            { nome: "Pará", sigla: "PA", capital: "Belém", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/8/8f/Bandeira_do_Par%C3%A1.svg", populacao: "8.711.196", area: "1.245.871", gentilico: "paraense" },
+            { nome: "Paraíba", sigla: "PB", capital: "João Pessoa", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Bandeira_da_Para%C3%ADba.svg", populacao: "4.164.468", area: "56.440", gentilico: "paraibano" },
+            { nome: "Paraná", sigla: "PR", capital: "Curitiba", regiao: "Sul", bandeira: "https://upload.wikimedia.org/wikipedia/commons/9/93/Bandeira_do_Paran%C3%A1.svg", populacao: "11.890.517", area: "199.315", gentilico: "paranaense" },
+            { nome: "Pernambuco", sigla: "PE", capital: "Recife", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/5/59/Bandeira_de_Pernambuco.svg", populacao: "9.562.007", area: "98.146", gentilico: "pernambucano" },
+            { nome: "Piauí", sigla: "PI", capital: "Teresina", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bandeira_do_Piau%C3%AD.svg", populacao: "3.384.547", area: "251.529", gentilico: "piauiense" },
+            { nome: "Rio de Janeiro", sigla: "RJ", capital: "Rio de Janeiro", regiao: "Sudeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/7/73/Bandeira_do_Rio_de_Janeiro.svg", populacao: "17.223.547", area: "43.696", gentilico: "fluminense" },
+            { nome: "Rio Grande do Norte", sigla: "RN", capital: "Natal", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/3/30/Bandeira_do_Rio_Grande_do_Norte.svg", populacao: "3.455.236", area: "52.811", gentilico: "potiguar" },
+            { nome: "Rio Grande do Sul", sigla: "RS", capital: "Porto Alegre", regiao: "Sul", bandeira: "https://upload.wikimedia.org/wikipedia/commons/6/63/Bandeira_do_Rio_Grande_do_Sul.svg", populacao: "11.233.263", area: "281.730", gentilico: "gaúcho" },
+            { nome: "Rondônia", sigla: "RO", capital: "Porto Velho", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Bandeira_de_Rond%C3%B4nia.svg", populacao: "1.751.950", area: "237.765", gentilico: "rondoniense" },
+            { nome: "Roraima", sigla: "RR", capital: "Boa Vista", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Bandeira_de_Roraima.svg", populacao: "738.772", area: "224.299", gentilico: "roraimense" },
+            { nome: "Santa Catarina", sigla: "SC", capital: "Florianópolis", regiao: "Sul", bandeira: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Bandeira_de_Santa_Catarina.svg", populacao: "8.187.029", area: "95.346", gentilico: "catarinense" },
+            { nome: "São Paulo", sigla: "SP", capital: "São Paulo", regiao: "Sudeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Bandeira_de_S%C3%A3o_Paulo.svg", populacao: "46.081.801", area: "248.219", gentilico: "paulista" },
+            { nome: "Sergipe", sigla: "SE", capital: "Aracaju", regiao: "Nordeste", bandeira: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Bandeira_de_Sergipe.svg", populacao: "2.299.425", area: "21.925", gentilico: "sergipano" },
+            { nome: "Tocantins", sigla: "TO", capital: "Palmas", regiao: "Norte", bandeira: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Bandeira_de_Tocantins.svg", populacao: "1.586.859", area: "277.621", gentilico: "tocantinense" }
+        ];
+
+        // Textos culturais por região (curtos e informativos)
+        const culturaRegiao = {
+            "Norte": "A cultura da Região Norte é fortemente influenciada pelos povos indígenas, com elementos africanos e portugueses. Destaques: Festival de Parintins (boi-bumbá), Círio de Nazaré, carimbó, culinária à base de peixes e mandioca, lendas amazônicas e grande diversidade étnica.",
+            "Nordeste": "A Região Nordeste tem forte influência africana, indígena e portuguesa. É conhecida pelo frevo, maracatu, forró, literatura de cordel, samba de roda, festas juninas, capoeira, religiosidade popular e uma culinária rica em sabores como acarajé e tapioca.",
+            "Centro-Oeste": "A cultura do Centro-Oeste mistura influências indígenas, portuguesas e de migrantes de outras regiões. Destaques: cavalhadas, folia de reis, cururu, siriri, festas como a do Divino e culinária com arroz com pequi e galinhada.",
+            "Sudeste": "A Região Sudeste é marcada pela diversidade urbana e influências de diversas imigrações. Destaques: samba, carnaval, escolas de samba, bumba meu boi, peão de boiadeiro, culinária variada e grande produção cultural (música, cinema, teatro).",
+            "Sul": "A cultura do Sul tem forte influência europeia (alemã, italiana, polonesa, ucraniana). É conhecida pela Oktoberfest, chimarrão, churrasco, polenta, danças folclóricas, arquitetura enxaimel e tradições gaúchas."
+        };
+
+        // Preenche o datalist
+        function populateDatalist() {
+            const datalist = document.getElementById('state-list');
+            statesData.forEach(state => {
+                const opt = document.createElement('option');
+                opt.value = state.nome;
+                datalist.appendChild(opt);
+            });
+        }
+
+        // Cria os cards com bandeiras
+        function renderAllStates() {
+            const container = document.getElementById('states-grid');
+            container.innerHTML = '';
+            statesData.forEach(state => {
+                const card = document.createElement('div');
+                card.className = `card-hover bg-white rounded-3xl shadow-lg overflow-hidden cursor-pointer`;
+                card.innerHTML = `
+                    <div class="h-2 bg-gradient-to-r from-green-600 to-yellow-400"></div>
+                    <div class="p-6 flex flex-col items-center text-center">
+                        <img src="${state.bandeira}" alt="Bandeira de ${state.nome}"
+                             class="flag w-28 h-20 object-contain mb-5 border border-gray-200 rounded-lg shadow-sm" loading="lazy">
+                        <h3 class="font-semibold text-xl text-gray-800">${state.nome}</h3>
+                        <p class="text-sm text-gray-500">${state.sigla} • ${state.capital}</p>
+                    </div>
+                `;
+                card.onclick = () => showStateDetail(state);
+                container.appendChild(card);
+            });
+        }
+
+        // Mostra detalhes do estado
+        function showStateDetail(state) {
+            document.getElementById('all-states-section').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            const detail = document.getElementById('state-detail');
+            const cultura = culturaRegiao[state.regiao] || "Cultura rica e diversificada do Brasil.";
+
+            detail.innerHTML = `
+                <div class="flex flex-col lg:flex-row">
+                    <!-- Lado esquerdo - Bandeira grande -->
+                    <div class="lg:w-5/12 bg-gradient-to-br from-green-700 to-yellow-500 p-12 flex items-center justify-center">
+                        <img src="${state.bandeira}" alt="Bandeira de ${state.nome}"
+                             class="flag max-w-[280px] drop-shadow-2xl" loading="lazy">
+                    </div>
+                   
+                    <!-- Lado direito - Informações -->
+                    <div class="lg:w-7/12 p-10 lg:p-16">
+                        <h1 class="text-5xl font-bold text-gray-900">${state.nome}</h1>
+                        <p class="text-2xl text-green-600 font-medium">${state.capital} • ${state.sigla} • Região ${state.regiao}</p>
+                       
+                        <div class="mt-12 grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
+                            <div>
+                                <i class="fa-solid fa-city text-4xl text-green-600 mb-3"></i>
+                                <p class="text-sm text-gray-500">Capital</p>
+                                <p class="text-2xl font-semibold">${state.capital}</p>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-flag text-4xl text-green-600 mb-3"></i>
+                                <p class="text-sm text-gray-500">Sigla</p>
+                                <p class="text-3xl font-bold">${state.sigla}</p>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-users text-4xl text-green-600 mb-3"></i>
+                                <p class="text-sm text-gray-500">População (2025)</p>
+                                <p class="text-2xl font-semibold">${state.populacao}</p>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-ruler-combined text-4xl text-green-600 mb-3"></i>
+                                <p class="text-sm text-gray-500">Área (km²)</p>
+                                <p class="text-2xl font-semibold">${state.area}</p>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-user text-4xl text-green-600 mb-3"></i>
+                                <p class="text-sm text-gray-500">Gentílico</p>
+                                <p class="text-2xl font-semibold">${state.gentilico}</p>
+                            </div>
+                        </div>
+
+                        <!-- Texto sobre a cultura da região -->
+                        <div class="mt-14 bg-gray-50 border-l-4 border-green-600 p-6 rounded-r-2xl">
+                            <h4 class="font-semibold text-lg text-gray-800 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-book text-green-600"></i>
+                                Cultura da Região ${state.regiao}
+                            </h4>
+                            <p class="text-gray-700 leading-relaxed">${cultura}</p>
+                        </div>
+                       
+                        <button onclick="resetSearch()"
+                                class="mt-12 w-full bg-green-600 hover:bg-green-700 text-white py-5 rounded-3xl text-lg font-medium">
+                            ← Voltar para todos os estados
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const input = document.getElementById('search-input').value.trim();
+            if (!input) return;
+            const found = statesData.find(s =>
+                s.nome.toLowerCase() === input.toLowerCase() ||
+                s.sigla.toLowerCase() === input.toLowerCase()
+            );
+            if (found) {
+                showStateDetail(found);
+            } else {
+                alert("Estado não encontrado. Tente novamente!");
+            }
+        }
+
+        function resetSearch() {
+            document.getElementById('results-container').classList.add('hidden');
+            document.getElementById('all-states-section').classList.remove('hidden');
+            document.getElementById('search-input').value = '';
+        }
+
+        function showAllStates() {
+            resetSearch();
+        }
+
+        function showRandomState() {
+            const random = statesData[Math.floor(Math.random() * statesData.length)];
+            showStateDetail(random);
+        }
+
+        // Inicializa o app
+        window.onload = () => {
+            populateDatalist();
+            renderAllStates();
+            console.log("%cApp Estados do Brasil carregado com cultura regional!", "color: #009c3b; font-weight: bold");
+        };
+    </script>
+</body>
+</html>
